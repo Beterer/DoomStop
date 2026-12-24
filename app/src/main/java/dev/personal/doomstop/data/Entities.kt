@@ -215,9 +215,9 @@ data class PinAttemptsEntity(
 )
 
 /**
- * One redeemed authorization. The token is the primary key, so replaying a grant -- a
- * double tap, a retried coroutine, a process death between verify and apply -- inserts
- * nothing and adds no time.
+ * One redeemed extension grant. The token is the primary key, so replaying a grant -- a
+ * double tap, a retried coroutine, a process death mid-grant -- inserts nothing and adds
+ * no time.
  */
 @Entity(tableName = "extension_grant")
 data class ExtensionGrantEntity(

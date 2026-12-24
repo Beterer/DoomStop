@@ -216,8 +216,8 @@ abstract class LimiterDao {
     }
 
     /**
-     * Redeem one authorization token when a slot is available. A redeemed token can never
-     * add time again. Spending a slot, recording the ticket and crediting today's time are atomic.
+     * Redeem one extension request token when a slot is available. A redeemed token can never
+     * add time again. Spending a slot, recording the grant and crediting today's time are atomic.
      */
     @Transaction
     open suspend fun redeemExtension(

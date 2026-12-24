@@ -26,7 +26,6 @@ import dev.personal.doomstop.monitor.UsageMonitorService
 import dev.personal.doomstop.ui.AdminScreen
 import dev.personal.doomstop.ui.DoomStopTheme
 import dev.personal.doomstop.ui.LimiterViewModel
-import dev.personal.doomstop.ui.PinPurpose
 import dev.personal.doomstop.ui.PinScreen
 import dev.personal.doomstop.ui.Screen
 import dev.personal.doomstop.ui.SetupScreen
@@ -114,12 +113,13 @@ private fun DoomStopApp(viewModel: LimiterViewModel, onSecureWindow: (Boolean) -
 
     Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
-            when (val current = screen) {
+            when (screen) {
                 Screen.Status -> StatusScreen(
                     status = status,
                     apps = apps,
-                    onRequestMoreTime = { viewModel.show(Screen.Pin(PinPurpose.REQUEST_EXTENSION)) },
-                    onOpenSettings = { viewModel.show(Screen.Pin(PinPurpose.OPEN_ADMIN)) },
+                    busy = busy,
+                    onRequestMoreTime = viewModel::requestExtension,
+                    onOpenSettings = { viewModel.show(Screen.Pin) },
                     onOpenSetup = { viewModel.show(Screen.Setup) },
                 )
 
@@ -139,21 +139,13 @@ private fun DoomStopApp(viewModel: LimiterViewModel, onSecureWindow: (Boolean) -
                     onBack = { viewModel.show(Screen.Status) },
                 )
 
-                is Screen.Pin -> PinScreen(
-                    title = when (current.purpose) {
-                        PinPurpose.REQUEST_EXTENSION -> "Authorize more time"
-                        PinPurpose.OPEN_ADMIN -> "Open settings"
-                    },
-                    subtitle = when (current.purpose) {
-                        PinPurpose.REQUEST_EXTENSION ->
-                            "The trusted person enters the PIN to add 10 minutes for today. Websites stay blocked."
-
-                        PinPurpose.OPEN_ADMIN -> "The trusted person enters the PIN to change protected settings."
-                    },
+                Screen.Pin -> PinScreen(
+                    title = "Open settings",
+                    subtitle = "The trusted person enters the PIN to change protected settings.",
                     error = pinError,
                     throttle = throttle,
                     busy = busy,
-                    onSubmit = { viewModel.submitPin(it, current.purpose) },
+                    onSubmit = viewModel::submitPin,
                     onCancel = { viewModel.show(Screen.Status) },
                 )
 

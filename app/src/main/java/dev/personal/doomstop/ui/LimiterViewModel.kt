@@ -25,13 +25,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-/** What the user is being asked for a PIN in order to do. */
-enum class PinPurpose { REQUEST_EXTENSION, OPEN_ADMIN }
-
 sealed interface Screen {
     data object Status : Screen
     data object Setup : Screen
-    data class Pin(val purpose: PinPurpose) : Screen
+    data object Pin : Screen
     data object Admin : Screen
     data object ChangePin : Screen
 }
@@ -151,9 +148,20 @@ class LimiterViewModel(application: Application) : AndroidViewModel(application)
         if (hadSession) _toast.value = Toast("Settings were locked when DoomStop left the screen")
     }
 
+    // -- extensions -----------------------------------------------------------------------
+
+    fun requestExtension() = launchBusy {
+        val granted = app.coordinator.grantExtension()
+        _toast.value = if (granted) {
+            Toast("Added 10 minutes for today. Websites stay blocked.")
+        } else {
+            Toast("Extension unavailable. Check DoomStop's status.", isError = true)
+        }
+    }
+
     // -- PIN ------------------------------------------------------------------------------
 
-    fun submitPin(pin: String, purpose: PinPurpose) {
+    fun submitPin(pin: String) {
         if (_busy.value) return
         _busy.value = true
         val generation = authorizationGeneration
@@ -165,7 +173,7 @@ class LimiterViewModel(application: Application) : AndroidViewModel(application)
                             // The app left the foreground while the key was being derived.
                             _pinError.value = "Enter the PIN again"
                         } else {
-                            onPinAccepted(result.ticket, purpose)
+                            onPinAccepted(result.ticket)
                         }
                     }
 
@@ -189,26 +197,11 @@ class LimiterViewModel(application: Application) : AndroidViewModel(application)
         else "Incorrect PIN"
     }
 
-    private suspend fun onPinAccepted(ticket: AuthorizationTicket, purpose: PinPurpose) {
+    private fun onPinAccepted(ticket: AuthorizationTicket) {
         _pinError.value = null
-        when (purpose) {
-            PinPurpose.REQUEST_EXTENSION -> {
-                // The ticket is redeemed exactly once; a repeated tap cannot duplicate it.
-                val granted = app.coordinator.grantExtension(ticket)
-                _toast.value = if (granted) {
-                    Toast("Added 10 minutes for today. Websites stay blocked.")
-                } else {
-                    Toast("Extension unavailable. Check DoomStop's status.", isError = true)
-                }
-                _screen.value = Screen.Status
-            }
-
-            PinPurpose.OPEN_ADMIN -> {
-                adminSession = ticket
-                startAdminIdleTimer()
-                _screen.value = Screen.Admin
-            }
-        }
+        adminSession = ticket
+        startAdminIdleTimer()
+        _screen.value = Screen.Admin
     }
 
     private fun startAdminIdleTimer() {
@@ -280,7 +273,7 @@ class LimiterViewModel(application: Application) : AndroidViewModel(application)
         if (!adminSessionValid()) {
             clearAdminSession()
             _toast.value = Toast("Enter the PIN again to change it", isError = true)
-            _screen.value = Screen.Pin(PinPurpose.OPEN_ADMIN)
+            _screen.value = Screen.Pin
             return
         }
         _busy.value = true
@@ -379,7 +372,7 @@ class LimiterViewModel(application: Application) : AndroidViewModel(application)
         if (!adminSessionValid()) {
             clearAdminSession()
             _toast.value = Toast("Enter the PIN again to make changes", isError = true)
-            _screen.value = Screen.Pin(PinPurpose.OPEN_ADMIN)
+            _screen.value = Screen.Pin
             return
         }
         noteAdminInteraction()

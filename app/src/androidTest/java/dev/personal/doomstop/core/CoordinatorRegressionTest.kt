@@ -23,7 +23,6 @@ import dev.personal.doomstop.monitor.TrackedEvent
 import dev.personal.doomstop.monitor.TrackedEventType
 import dev.personal.doomstop.monitor.UsageReadResult
 import dev.personal.doomstop.monitor.UsageSource
-import dev.personal.doomstop.security.AuthorizationTicket
 import java.time.ZoneId
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -221,7 +220,7 @@ class CoordinatorRegressionTest {
     fun anExtensionAddsTenMinutesAndTheQuotaSurvivesRestart() = runTest {
         val initialQuota = checkNotNull(coordinator.status.value.extensionQuota)
         assertEquals(3, initialQuota.remaining)
-        assertTrue(coordinator.grantExtension(AuthorizationTicket("fixed-length", clock.wallMs)))
+        assertTrue(coordinator.grantExtension("fixed-length"))
         assertEquals(600_000L, coordinator.status.value.extraGrantedMs)
         assertEquals(2, coordinator.status.value.extensionQuota?.remaining)
 
@@ -239,25 +238,25 @@ class CoordinatorRegressionTest {
     fun aRefusedRebootClockJumpCannotRefillOrSpendTheExtensionQuota() = runTest {
         val startWallMs = clock.wallMs
         val refillWallMs = checkNotNull(coordinator.status.value.extensionQuota).resetsAtWallMs
-        repeat(2) { assertTrue(coordinator.grantExtension(AuthorizationTicket("original-$it", clock.wallMs))) }
+        repeat(2) { assertTrue(coordinator.grantExtension("original-$it")) }
 
         clock.boot = "boot:2"
         clock.elapsedMs = 1_000L
         clock.wallMs += 2 * (refillWallMs - startWallMs)
-        val grantedBeforeTick = coordinator.grantExtension(AuthorizationTicket("before-recovery", clock.wallMs))
+        val grantedBeforeTick = coordinator.grantExtension("before-recovery")
         val recovering = coordinator.tick(Trigger.BOOT)
         assertNotNull(recovering.recovery)
         assertFalse(grantedBeforeTick)
         assertEquals(1, recovering.extensionQuota?.remaining)
         assertEquals(refillWallMs, recovering.extensionQuota?.resetsAtWallMs)
-        assertFalse(coordinator.grantExtension(AuthorizationTicket("during-recovery", clock.wallMs)))
+        assertFalse(coordinator.grantExtension("during-recovery"))
 
         clock.wallMs = startWallMs + 120_000L
         val recovered = coordinator.acknowledgeRecovery()
         assertNull(recovered.recovery)
         assertEquals(1, recovered.extensionQuota?.remaining)
         assertEquals(refillWallMs, recovered.extensionQuota?.resetsAtWallMs)
-        assertTrue(coordinator.grantExtension(AuthorizationTicket("after-recovery", clock.wallMs)))
+        assertTrue(coordinator.grantExtension("after-recovery"))
         assertEquals(0, coordinator.status.value.extensionQuota?.remaining)
     }
 

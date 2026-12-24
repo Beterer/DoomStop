@@ -12,7 +12,7 @@ is insufficient.
 
 - Selected apps share one automatically metered daily allowance; setup defaults to
   Instagram, TikTok and Reddit sharing 30 minutes/day. Later changes require the PIN. Unused
-  base allowance carries forward without a cap; PIN-authorized extension time does not.
+  base allowance carries forward without a cap; extension time does not.
 - Chrome's social-site `URLBlocklist` and suspension of known alternative browsers apply
   permanently while enforcement is enabled.
 - Accessibility services provide best-effort YouTube Shorts metering/limiting and Instagram DM
@@ -20,7 +20,8 @@ is insufficient.
   YouTube is never suspended, including when its guard stops. DM time is exempt only while the messaging guard reports a DM screen.
   At allowance exhaustion, Instagram permits messaging if the guard is healthy; otherwise
   it is suspended. Other recovery or protection failures hard-suspend Instagram too.
-- A trusted person's six-digit PIN authorizes extensions, recovery and admin actions.
+- A trusted person's six-digit PIN authorizes recovery and admin actions. Up to three
+  10-minute extensions per 30-day period can be redeemed without a PIN.
 
 ## Where to look
 

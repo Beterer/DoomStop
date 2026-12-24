@@ -9,8 +9,8 @@ follow their service's checkbox. All selected apps share one allowance; later ch
 the trusted person's PIN. Upgrading keeps existing daily limits, balances, PIN and default apps.
 
 There is no Start button. Opening a selected app starts counting; switching away or locking
-the phone stops it. When the shared allowance runs out, selected apps are suspended. The
-trusted person's six-digit PIN authorises up to three 10-minute extensions per 30-day period.
+the phone stops it. When the shared allowance runs out, selected apps are suspended. Up to three 10-minute
+extensions per 30-day period can be redeemed without a PIN.
 Unused extensions expire when the quota refills. Once redeemed, the extra minutes expire at
 the daily reset. Unused base allowance carries into the next day with no cap. The three
 services' websites are blocked in Chrome permanently, whether or not app time remains or
