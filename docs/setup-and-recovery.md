@@ -180,8 +180,8 @@ balances, the PIN or setup completion; existing users are not sent through setup
   screen off resolves it without any of that.
 - When the shared allowance runs out, the selected apps are paused. Android shows **"Blocked by
   work policy"**.
-- **Request more time** asks for the PIN and spends one of the three available 10-minute
-  extensions. A fresh PIN entry is needed for each grant. The status screen shows how many
+- **Request more time** spends one of the three available 10-minute extensions without
+  requiring a PIN. The status screen shows how many
   are left and when the next 30-day period begins. Unused grants expire at the refill, and
   unused redeemed minutes expire at the daily reset. Resolve any outstanding recovery to
   resume refills and redeem extensions.

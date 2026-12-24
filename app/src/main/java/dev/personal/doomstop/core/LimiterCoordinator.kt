@@ -49,10 +49,10 @@ import dev.personal.doomstop.monitor.TrackedEventType
 import dev.personal.doomstop.monitor.TrackerState
 import dev.personal.doomstop.monitor.UsageSource
 import dev.personal.doomstop.monitor.VisibleTargetTracker
-import dev.personal.doomstop.security.AuthorizationTicket
 import java.security.SecureRandom
 import java.time.ZoneId
 import java.util.HexFormat
+import java.util.UUID
 import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -915,13 +915,13 @@ class LimiterCoordinator(
     // -- authorized actions ------------------------------------------------------------------
 
     /**
-     * Redeem one authorization ticket for exactly one extension.
+     * Grant one 10-minute extension from the current 30-day quota without requiring a PIN.
      *
-     * Idempotent by construction: the ticket is the primary key of the grant row, so a
+     * Idempotent by construction: [token] is the primary key of the grant row, so a
      * double tap, a retry, or a replay after process death inserts nothing and adds no time.
      * Websites stay blocked -- this only touches the native-app allowance.
      */
-    suspend fun grantExtension(ticket: AuthorizationTicket): Boolean = mutex.withLock {
+    suspend fun grantExtension(token: String = UUID.randomUUID().toString()): Boolean = mutex.withLock {
         val settingsEntity = dao.settings()?.takeIf { it.setupCompleted } ?: return@withLock false
         val checkpoint = dao.checkpoint()?.toCheckpoint() ?: return@withLock false
         if (checkpoint.recovery != null) return@withLock false
@@ -933,7 +933,7 @@ class LimiterCoordinator(
         val dayId = boundaryFor(settings).dayIdAt(nowWallMs)
 
         val granted = dao.redeemExtension(
-            token = ticket.token,
+            token = token,
             dayId = dayId,
             baseAllowanceMs = settings.dailyAllowanceMs,
             nowWallMs = nowWallMs,

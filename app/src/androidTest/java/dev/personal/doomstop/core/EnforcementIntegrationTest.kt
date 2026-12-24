@@ -15,7 +15,6 @@ import dev.personal.doomstop.monitor.TrackedEvent
 import dev.personal.doomstop.monitor.TrackedEventType
 import dev.personal.doomstop.monitor.UsageReadResult
 import dev.personal.doomstop.monitor.UsageSource
-import dev.personal.doomstop.security.AuthorizationTicket
 import java.time.ZoneId
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -193,15 +192,15 @@ class EnforcementIntegrationTest {
     }
 
     @Test
-    fun oneAuthorizationGrantsExactlyOneExtensionHoweverOftenItIsReplayed() = runTest {
+    fun oneExtensionTokenGrantsExactlyOneExtensionHoweverOftenItIsReplayed() = runTest {
         usage.resume(TargetPackages.INSTAGRAM, clock.wallMs)
         runFor(allowanceMs)
         assertTrue(coordinator.status.value.enforcement.suspendTargets)
 
-        val ticket = AuthorizationTicket("integration-ticket", clock.wallMs)
-        assertTrue("first redemption grants", coordinator.grantExtension(ticket))
-        assertFalse("a repeated tap grants nothing", coordinator.grantExtension(ticket))
-        assertFalse("nor does a third", coordinator.grantExtension(ticket))
+        val token = "integration-ticket"
+        assertTrue("first redemption grants", coordinator.grantExtension(token))
+        assertFalse("a repeated tap grants nothing", coordinator.grantExtension(token))
+        assertFalse("nor does a third", coordinator.grantExtension(token))
 
         val status = coordinator.status.value
         assertEquals(extensionMs, status.extraGrantedMs)
@@ -222,7 +221,7 @@ class EnforcementIntegrationTest {
     fun theExtensionRunsOutAndSuspendsAgain() = runTest {
         usage.resume(TargetPackages.INSTAGRAM, clock.wallMs)
         runFor(allowanceMs)
-        coordinator.grantExtension(AuthorizationTicket("t1", clock.wallMs))
+        coordinator.grantExtension("t1")
         assertFalse(coordinator.status.value.enforcement.suspendTargets)
 
         runFor(extensionMs)

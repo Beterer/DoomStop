@@ -33,6 +33,7 @@ import dev.personal.doomstop.domain.ExtensionQuota
 fun StatusScreen(
     status: LimiterStatus,
     apps: List<AppChoice>,
+    busy: Boolean,
     onRequestMoreTime: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenSetup: () -> Unit,
@@ -108,7 +109,7 @@ fun StatusScreen(
                 StatRow("10-minute extensions left", "${quota.remaining} of ${ExtensionQuota.GRANTS_PER_PERIOD}")
                 StatRow("Refills", formatWallTime(quota.resetsAtWallMs, status.settings.zoneId, includeDate = true))
                 Text(
-                    "Each extension needs the trusted person's PIN. Unused extensions expire at refill.",
+                    "No PIN required. Unused extensions expire at refill.",
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
@@ -118,7 +119,7 @@ fun StatusScreen(
             Button(
                 onClick = onRequestMoreTime,
                 modifier = Modifier.weight(1f),
-                enabled = status.pinSet && status.recovery == null && quota != null && quota.remaining > 0,
+                enabled = !busy && status.recovery == null && quota != null && quota.remaining > 0,
             ) {
                 Text("Request more time")
             }
